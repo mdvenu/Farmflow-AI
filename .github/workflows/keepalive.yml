@@ -1,0 +1,19 @@
+name: Keep Streamlit App Alive
+
+on:
+  schedule:
+    # Runs at minute 0 every 3 hours (00:00, 03:00, 06:00, ...)
+    - cron: "0 */3 * * *"
+  workflow_dispatch: {}  # allows manual run from Actions tab
+
+jobs:
+  keep_alive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping deployed Streamlit app (HEAD request)
+        run: |
+          APP_URL="https://farmflow-ai.streamlit.app"
+          # use --fail so curl returns non-zero on HTTP >=400; || true prevents workflow failure
+          curl --silent --show-error --fail -I "$APP_URL" || true
+      - name: Log timestamp
+        run: echo "Pinged $APP_URL at $(date -u)"
